@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,7 +25,9 @@ public class ElasticsearchTest {
             return;
         }
 
-        List<QuestionDoc> all = questionEsRepository.findAll();
+        Iterable<QuestionDoc> found = questionEsRepository.findAll();
+        List<QuestionDoc> all = new ArrayList<>();
+        found.forEach(all::add);
         System.out.println("===== ES 中共有 " + all.size() + " 条题目 =====");
 
         for (QuestionDoc doc : all) {

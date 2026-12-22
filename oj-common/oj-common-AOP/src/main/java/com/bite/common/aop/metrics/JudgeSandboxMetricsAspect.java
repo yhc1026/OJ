@@ -8,6 +8,8 @@ import org.aspectj.lang.annotation.Aspect;
 
 /**
  * 判题沙箱 compile / run：耗时与次数（Prometheus：{@code judge_operation_seconds_*} + count）。
+ * 切面类定义，被上面的OjMetricsAutoConfiguration注册为bean
+ * 实现 micrometer，actuator，meterregistry，FriendUserActionsMetricsAspect
  */
 @Aspect
 public class JudgeSandboxMetricsAspect {
@@ -28,6 +30,10 @@ public class JudgeSandboxMetricsAspect {
                 .register(registry);
     }
 
+    /**
+     * 通过切点表达式找到对应方法
+     * 通过关键字匹配，启动对应计时器
+     */
     @Around(
             "execution(* com.bite.judge.sandbox.RunAndOutput.compile(..)) "
                     + "|| execution(* com.bite.judge.sandbox.RunAndOutput.run(..))"

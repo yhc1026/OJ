@@ -1,0 +1,98 @@
+# OJ 判题系统 — 中间件编排（外部实例，宿主机运行）
+# 用法：docker compose up -d
+# 说明：所有账号密码与 nacos_files/ 下配置保持一致；数据用 named volume 持久化，容器重建不丢数据
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: oj-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "oj"
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - oj-mysql-data:/var/lib/mysql
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.0
+    container_name: oj-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass 123456
+    volumes:
+      - oj-redis-data:/data
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.8.30-management
+    container_name: oj-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    volumes:
+      - oj-rabbitmq-data:/var/lib/rabbitmq
+    restart: unless-stopped
+
+  nacos:
+    image: nacos/nacos-server:v2.2.0
+    container_name: oj-nacos
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+    volumes:
+      - oj-nacos-data:/home/nacos/data
+    restart: unless-stopped
+
+  elasticsearch:
+    image: elasticsearch:8.5.2
+    container_name: oj-es-dev
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - oj-es-data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  kibana:
+    image: kibana:8.5.3
+    container_name: oj-kibana-dev
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    restart: unless-stopped
+
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:2.4.0
+    container_name: oj-xxl-job-admin
+    ports:
+      - "8080:8080"
+    environment:
+      PARAMS: '--spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true --spring.datasource.username=root --spring.datasource.password=123456 --xxl.job.accessToken=default_token'
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+volumes:
+  oj-mysql-data:
+  oj-redis-data:
+  oj-rabbitmq-data:
+  oj-nacos-data:
+  oj-es-data:

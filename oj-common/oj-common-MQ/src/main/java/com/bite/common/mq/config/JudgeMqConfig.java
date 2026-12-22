@@ -53,6 +53,43 @@ public class JudgeMqConfig {
     }
 
     @Bean
+    public DirectExchange judgeResultExchange() {
+        return new DirectExchange(JudgeMqConstants.JUDGE_RESULT_EXCHANGE, true, false);
+    }
+
+    @Bean
+    public Queue judgeResultQueue() {
+        Map<String, Object> args = new HashMap<>();
+        args.put("x-dead-letter-exchange", JudgeMqConstants.JUDGE_RESULT_DLX_EXCHANGE);
+        args.put("x-dead-letter-routing-key", JudgeMqConstants.JUDGE_RESULT_DLX_ROUTING_KEY);
+        return new Queue(JudgeMqConstants.JUDGE_RESULT_QUEUE, true, false, false, args);
+    }
+
+    @Bean
+    public Binding judgeResultBinding() {
+        return BindingBuilder.bind(judgeResultQueue())
+                .to(judgeResultExchange())
+                .with(JudgeMqConstants.JUDGE_RESULT_ROUTING_KEY);
+    }
+
+    @Bean
+    public DirectExchange judgeResultDlxExchange() {
+        return new DirectExchange(JudgeMqConstants.JUDGE_RESULT_DLX_EXCHANGE, true, false);
+    }
+
+    @Bean
+    public Queue judgeResultDlxQueue() {
+        return new Queue(JudgeMqConstants.JUDGE_RESULT_DLX_QUEUE, true);
+    }
+
+    @Bean
+    public Binding judgeResultDlxBinding() {
+        return BindingBuilder.bind(judgeResultDlxQueue())
+                .to(judgeResultDlxExchange())
+                .with(JudgeMqConstants.JUDGE_RESULT_DLX_ROUTING_KEY);
+    }
+
+    @Bean
     public Jackson2JsonMessageConverter jackson2JsonMessageConverter() {
         return new Jackson2JsonMessageConverter();
     }

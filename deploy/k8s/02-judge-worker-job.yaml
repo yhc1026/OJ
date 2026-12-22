@@ -1,0 +1,49 @@
+# 判题执行器 Job（一次性，手动/高峰临时补位，处理若干条后自动退出并 TTL 清理）
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: judge-worker-burst
+  namespace: oj-judge-exec
+  labels:
+    app: judge-worker
+spec:
+  ttlSecondsAfterFinished: 300
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: judge-worker
+          image: judge-worker:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: JUDGE_WORKER_MODE
+              value: "job"
+            - name: JUDGE_JOB_MAX_TASKS
+              value: "1"
+            - name: JUDGE_JOB_IDLE_TIMEOUT_MS
+              value: "5000"
+            - name: RABBITMQ_HOST
+              value: "host.minikube.internal"
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: "admin"
+            - name: RABBITMQ_PASSWORD
+              value: "admin"
+            - name: RABBITMQ_VHOST
+              value: "/"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault

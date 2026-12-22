@@ -12,7 +12,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.0.1</version>
+    <version>3.0.2</version>
     <relativePath/>
   </parent>
 
@@ -22,14 +22,14 @@
   <packaging>pom</packaging>
 
   <modules>
-    <!-- 服务间调用的 API / DTO 等（当前为占位模块） -->
-    <module>oj-api</module>
     <!-- 公共基础能力（按子模块拆分，例如 redis） -->
     <module>oj-common</module>
     <!-- Spring Cloud Gateway 网关 -->
     <module>oj-gateway</module>
     <!-- 业务微服务集合（统一管理、统一构建） -->
     <module>oj-modules</module>
+    <!-- 判题执行器（独立部署，可作常驻 Pod 或一次性 Job） -->
+    <module>oj-judge-worker</module>
   </modules>
 
   <properties>
@@ -38,7 +38,7 @@
     <maven.compiler.target>17</maven.compiler.target>
     <!-- 用 release 强制编译到指定平台（比 source/target 更稳，避免 IDE/插件不一致） -->
     <maven.compiler.release>17</maven.compiler.release>
-    <spring-boot.version>3.0.1</spring-boot.version>
+    <spring-boot.version>3.0.2</spring-boot.version>
     <spring-cloud-alibaba.version>2022.0.0.0-RC2</spring-cloud-alibaba.version>
     <spring-cloud.version>2022.0.0</spring-cloud.version>
   </properties>

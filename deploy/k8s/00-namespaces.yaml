@@ -1,0 +1,10 @@
+# 命名空间划分：平台服务与判题执行隔离
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oj-platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oj-judge-exec

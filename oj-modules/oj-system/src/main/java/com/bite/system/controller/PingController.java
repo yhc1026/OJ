@@ -13,9 +13,9 @@ public class PingController {
     /**
      * 简单返回固定字符串，便于 curl / 浏览器直接验证。
      */
-    @GetMapping("/ping")
+    @GetMapping("/system/ping")
     public String ping() {
-        return "oj-system ok";
+        return "success";
     }
 }
 

@@ -1,0 +1,235 @@
+# 平台微服务（Deployment），中间件仍使用集群外已有实例
+# 镜像需先按各模块 Dockerfile 构建；地址按实际环境修改 host.minikube.internal
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oj-gateway
+  namespace: oj-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oj-gateway
+  template:
+    metadata:
+      labels:
+        app: oj-gateway
+    spec:
+      containers:
+        - name: oj-gateway
+          image: oj-gateway:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NACOS_SERVER_ADDR
+              value: "host.minikube.internal:8848"
+            - name: REDIS_HOST
+              value: "host.minikube.internal"
+          ports:
+            - containerPort: 9000
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oj-friend
+  namespace: oj-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oj-friend
+  template:
+    metadata:
+      labels:
+        app: oj-friend
+    spec:
+      containers:
+        - name: oj-friend
+          image: oj-friend:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NACOS_SERVER
+              value: "host.minikube.internal:8848"
+            - name: RABBITMQ_HOST
+              value: "host.minikube.internal"
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: "admin"
+            - name: RABBITMQ_PASSWORD
+              value: "admin"
+            - name: RABBITMQ_VHOST
+              value: "/"
+            - name: MYSQL_HOST
+              value: "host.minikube.internal"
+            - name: REDIS_HOST
+              value: "host.minikube.internal"
+            - name: ES_URIS
+              value: "http://host.minikube.internal:9200"
+          ports:
+            - containerPort: 9204
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9204
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oj-judge
+  namespace: oj-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oj-judge
+  template:
+    metadata:
+      labels:
+        app: oj-judge
+    spec:
+      containers:
+        - name: oj-judge
+          image: oj-judge:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NACOS_SERVER
+              value: "host.minikube.internal:8848"
+            - name: RABBITMQ_HOST
+              value: "host.minikube.internal"
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: "admin"
+            - name: RABBITMQ_PASSWORD
+              value: "admin"
+            - name: RABBITMQ_VHOST
+              value: "/"
+            - name: MYSQL_HOST
+              value: "host.minikube.internal"
+            - name: REDIS_HOST
+              value: "host.minikube.internal"
+          ports:
+            - containerPort: 9202
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9202
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oj-system
+  namespace: oj-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oj-system
+  template:
+    metadata:
+      labels:
+        app: oj-system
+    spec:
+      containers:
+        - name: oj-system
+          image: oj-system:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NACOS_SERVER
+              value: "host.minikube.internal:8848"
+            - name: MYSQL_HOST
+              value: "host.minikube.internal"
+            - name: REDIS_HOST
+              value: "host.minikube.internal"
+            - name: ES_URIS
+              value: "http://host.minikube.internal:9200"
+          ports:
+            - containerPort: 9201
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9201
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oj-job
+  namespace: oj-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oj-job
+  template:
+    metadata:
+      labels:
+        app: oj-job
+    spec:
+      containers:
+        - name: oj-job
+          image: oj-job:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NACOS_SERVER
+              value: "host.minikube.internal:8848"
+            - name: MYSQL_HOST
+              value: "host.minikube.internal"
+            - name: REDIS_HOST
+              value: "host.minikube.internal"
+            - name: XXL_JOB_ADMIN_ADDRESSES
+              value: "http://host.minikube.internal:8080/xxl-job-admin"
+          ports:
+            - containerPort: 9203
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9203
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+---
+# oj-system 对内暴露（网关 DNS 路由 http://oj-system:9201）
+apiVersion: v1
+kind: Service
+metadata:
+  name: oj-system
+  namespace: oj-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: oj-system
+  ports:
+    - name: http
+      port: 9201
+      targetPort: 9201
+---
+# oj-friend 对内暴露（网关 DNS 路由 http://oj-friend:9204）
+apiVersion: v1
+kind: Service
+metadata:
+  name: oj-friend
+  namespace: oj-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: oj-friend
+  ports:
+    - name: http
+      port: 9204
+      targetPort: 9204

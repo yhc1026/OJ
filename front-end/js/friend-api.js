@@ -112,7 +112,7 @@
 
     // 健康检查
     ping: function () {
-      return request("/ping", { withToken: false });
+      return request("/friend/ping", { withToken: false });
     },
 
     // ── 用户 ──────────────────────────────────────────

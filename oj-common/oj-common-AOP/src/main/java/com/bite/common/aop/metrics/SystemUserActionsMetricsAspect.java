@@ -8,6 +8,8 @@ import org.aspectj.lang.annotation.Aspect;
 
 /**
  * 管理端：登录、新增用户（注册）次数 → {@code user_actions_total}（module=system,action=login|register）。
+ * 切面类定义，被上面的OjMetricsAutoConfiguration注册为bean
+ * 实现 micrometer，actuator，meterregistry，FriendUserActionsMetricsAspect
  */
 @Aspect
 public class SystemUserActionsMetricsAspect {

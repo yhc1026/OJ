@@ -25,10 +25,6 @@ spring:
         namespace: ${NACOS_NAMESPACE:}
         prefix: ${spring.application.name}
         file-extension: yml
-      discovery:
-        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
-        group: ${NACOS_GROUP:DEFAULT_GROUP}
-        namespace: ${NACOS_NAMESPACE:}
 
   # Redis 本地兜底（Nacos 未发布 common-redis.yaml 时使用）
   data:

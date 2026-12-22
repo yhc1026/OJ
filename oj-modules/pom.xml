@@ -59,10 +59,6 @@
       <groupId>com.alibaba.cloud</groupId>
       <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
     </dependency>
-    <dependency>
-      <groupId>com.alibaba.cloud</groupId>
-      <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-    </dependency>
     <!--
       与 MyBatis-Plus 3.5.3.x 分页插件（PaginationInnerInterceptor）兼容。
       4.6+ 起 API 变更，4.7 会缺 net.sf.jsqlparser.statement.select.SelectExpressionItem 导致启动失败。

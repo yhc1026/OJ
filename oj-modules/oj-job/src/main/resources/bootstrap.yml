@@ -32,5 +32,3 @@ spring:
           - data-id: oj-job.yml
             group: DEFAULT_GROUP
             refresh: true
-      discovery:
-        server-addr: ${NACOS_SERVER:127.0.0.1:8848}

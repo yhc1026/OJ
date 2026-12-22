@@ -10,12 +10,6 @@ server:
 spring:
   application:
     name: oj-system
-  cloud:
-    nacos:
-      discovery:
-        enabled: true
-        # 若与 bootstrap 中 server-addr 重复，以 bootstrap 为准；此处可作文档化占位
-        # server-addr: ${NACOS_SERVER:127.0.0.1:8848}
 
 # 操作人请求头名（与网关转发一致，一般无需改）
 # app:

@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: oj-judge-worker
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:admin}
+    password: ${RABBITMQ_PASSWORD:admin}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+
+judge:
+  worker:
+    mode: ${JUDGE_WORKER_MODE:consumer}
+    job:
+      max-tasks: ${JUDGE_JOB_MAX_TASKS:1}
+      idle-timeout-ms: ${JUDGE_JOB_IDLE_TIMEOUT_MS:5000}

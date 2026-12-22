@@ -1,0 +1,51 @@
+# 判题执行器（常驻pod，消费判题队列）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge-worker
+  namespace: oj-judge-exec
+  labels:
+    app: judge-worker
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: judge-worker
+  template:
+    metadata:
+      labels:
+        app: judge-worker
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: judge-worker
+          image: judge-worker:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: JUDGE_WORKER_MODE
+              value: "consumer"
+            # 外部 RabbitMQ 地址，按实际环境修改（minikube 访问宿主机可换宿主机局域网 IP）
+            - name: RABBITMQ_HOST
+              value: "host.minikube.internal"
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: "admin"
+            - name: RABBITMQ_PASSWORD
+              value: "admin"
+            - name: RABBITMQ_VHOST
+              value: "/"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault

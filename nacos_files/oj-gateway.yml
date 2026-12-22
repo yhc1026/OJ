@@ -7,16 +7,13 @@
 spring:
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: false
       routes:
         - id: oj-system
-          uri: lb://oj-system
+          uri: http://oj-system:9201
           predicates:
-            - Path=/sysUser/**,/user/**,/question/**,/exam/**
+            - Path=/sysUser/**,/user/**,/question/**,/exam/**,/system/ping
         - id: oj-friend
-          uri: lb://oj-friend
+          uri: http://oj-friend:9204
           predicates:
             - Path=/friend/**
 
@@ -24,7 +21,7 @@ spring:
 security:
   whitelist:
     paths: >
-      /sysUser/login,
+      /sysUser/login,/friend/ping,
       /question/page,/question/list,/question/detail,/question/brief,
       /question/brief-by-title,/question/detail-by-title,
       /question/list-by-title-like,/question/list-by-difficulty,

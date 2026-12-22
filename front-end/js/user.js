@@ -528,7 +528,7 @@
         ? typeof data === "string"
           ? data
           : JSON.stringify(data)
-        : "HTTP " + status + "（网关可能未路由 /ping，可忽略）";
+        : "HTTP " + status + "（网关可能未路由 /friend/ping，可忽略）";
     }
   });
 

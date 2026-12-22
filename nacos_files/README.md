@@ -22,7 +22,7 @@
 | `oj-system.yaml` | YAML | `oj-system`（extension-config） | 系统服务端口等专属配置 |
 | `oj-judge.yaml` | YAML | `oj-judge`（extension-config） | 判题服务端口、Docker 镜像配置 |
 | `oj-job.yaml` | YAML | `oj-job`（extension-config） | **MyBatis-Plus**（`com.bite.job.domain`）、**XXL-JOB** 执行器 |
-| `oj-gateway.yml` | YML | `oj-gateway`（`spring.config.import`） | **Gateway** 路由、负载均衡等 |
+| `oj-gateway.yml` | YML | `oj-gateway`（`spring.config.import`） | **Gateway** 路由、鉴权白名单等 |
 | `oj-friend.yml` | YAML | `oj-friend`（extension-config） | 用户服务端口、邮件配置等 |
 
 > `oj-gateway` 的 Data ID 由 `prefix` + `.` + `file-extension` 组成，当前为 **`oj-gateway.yml`**（注意后缀是 **yml**）。

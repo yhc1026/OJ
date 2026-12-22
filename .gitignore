@@ -15,6 +15,9 @@ Thumbs.db
 # Logs
 *.log
 
+# Judge sandbox runtime temp files
+tmp-judge/
+
 # Secrets (never commit)
 *.env
 application-*.yml
