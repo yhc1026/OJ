@@ -55,11 +55,11 @@ public class FriendSearchServiceImpl implements FriendSearchService {
 
         List<FriendQuestion> fromDb = friendQuestionMapper.selectList(
                 Wrappers.<FriendQuestion>lambdaQuery()
-                        .apply("CAST(question_id AS CHAR) LIKE {0}", "%" + kw + "%")
+                        .apply("CAST(question_id AS TEXT) LIKE {0}", "%" + kw + "%")
                         .orderByDesc(FriendQuestion::getQuestionId)
         );
         syncQuestionsToEsQuietly(fromDb);
-        return Result.ok("success(mysql)", fromDb);
+        return Result.ok("success(pgsql)", fromDb);
     }
 
     @Override
@@ -80,7 +80,7 @@ public class FriendSearchServiceImpl implements FriendSearchService {
                         .orderByDesc(FriendQuestion::getQuestionId)
         );
         syncQuestionsToEsQuietly(fromDb);
-        return Result.ok("success(mysql)", fromDb);
+        return Result.ok("success(pgsql)", fromDb);
     }
 
     @Override
@@ -100,7 +100,7 @@ public class FriendSearchServiceImpl implements FriendSearchService {
                         .orderByDesc(FriendQuestion::getQuestionId)
         );
         syncQuestionsToEsQuietly(fromDb);
-        return Result.ok("success(mysql)", fromDb);
+        return Result.ok("success(pgsql)", fromDb);
     }
 
     @Override
@@ -117,11 +117,11 @@ public class FriendSearchServiceImpl implements FriendSearchService {
 
         List<FriendExam> fromDb = friendExamMapper.selectList(
                 Wrappers.<FriendExam>lambdaQuery()
-                        .apply("CAST(exam_id AS CHAR) LIKE {0}", "%" + kw + "%")
+                        .apply("CAST(exam_id AS TEXT) LIKE {0}", "%" + kw + "%")
                         .orderByDesc(FriendExam::getStartTime)
         );
         syncExamsToEsQuietly(fromDb);
-        return Result.ok("success(mysql)", fromDb.stream().map(this::toExamResponse).toList());
+        return Result.ok("success(pgsql)", fromDb.stream().map(this::toExamResponse).toList());
     }
 
     @Override
@@ -142,7 +142,7 @@ public class FriendSearchServiceImpl implements FriendSearchService {
                         .orderByDesc(FriendExam::getStartTime)
         );
         syncExamsToEsQuietly(fromDb);
-        return Result.ok("success(mysql)", fromDb.stream().map(this::toExamResponse).toList());
+        return Result.ok("success(pgsql)", fromDb.stream().map(this::toExamResponse).toList());
     }
 
     private List<FriendQuestion> mapQuestionDocs(List<QuestionDoc> docs) {

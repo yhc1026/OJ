@@ -3,7 +3,7 @@
 -- 用途：为判题功能跑通，插入题目本身 + 判题所需代码，共 5 个测试样例
 --
 -- 依赖：需先执行 init-oj.sql 创建 tb_question 表
--- 执行：mysql -u<user> -p<pass> --default-character-set=utf8mb4 oj < init-two-sum-question.sql
+-- 执行：psql -U <user> -d oj -f init-two-sum-question.sql
 --
 -- 判题拼接约定（与 JudgeExecutor / FriendJudgeServiceImpl 对齐）：
 --   Main.java    = userCode + "\n\n" + main_method
@@ -14,11 +14,11 @@
 -- 可直接提交 default_code 跑通判题流程；参考答案（HashMap 解法）见文件末尾注释。
 -- =====================================================================
 
-SET NAMES utf8mb4;
+-- （PostgreSQL 默认 UTF-8 编码，无需 SET NAMES）
 
 -- 1. 扩展 main_method 字段：两数之和的 main 方法需循环读取数组，超过原 VARCHAR(256)
 ALTER TABLE tb_question
-    MODIFY COLUMN main_method TEXT NOT NULL COMMENT 'main方法';
+    ALTER COLUMN main_method TYPE TEXT;
 
 -- 2. 插入题目（question_id 固定为 1001，重复执行幂等）
 INSERT INTO tb_question (
@@ -87,16 +87,16 @@ class Solution {
 1 2
 0 3'
 )
-ON DUPLICATE KEY UPDATE
-    title = VALUES(title),
-    difficulty = VALUES(difficulty),
-    time_limit = VALUES(time_limit),
-    space_limit = VALUES(space_limit),
-    content = VALUES(content),
-    question_case = VALUES(question_case),
-    default_code = VALUES(default_code),
-    main_method = VALUES(main_method),
-    expected_result = VALUES(expected_result);
+ON CONFLICT (question_id) DO UPDATE SET
+    title = EXCLUDED.title,
+    difficulty = EXCLUDED.difficulty,
+    time_limit = EXCLUDED.time_limit,
+    space_limit = EXCLUDED.space_limit,
+    content = EXCLUDED.content,
+    question_case = EXCLUDED.question_case,
+    default_code = EXCLUDED.default_code,
+    main_method = EXCLUDED.main_method,
+    expected_result = EXCLUDED.expected_result;
 
 -- 3. 验证：预期输出 1 行
 SELECT question_id, title, difficulty FROM tb_question WHERE question_id = 1001;

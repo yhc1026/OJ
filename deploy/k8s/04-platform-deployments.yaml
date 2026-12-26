@@ -66,7 +66,7 @@ spec:
               value: "admin"
             - name: RABBITMQ_VHOST
               value: "/"
-            - name: MYSQL_HOST
+            - name: POSTGRES_HOST
               value: "host.minikube.internal"
             - name: REDIS_HOST
               value: "host.minikube.internal"
@@ -114,7 +114,7 @@ spec:
               value: "admin"
             - name: RABBITMQ_VHOST
               value: "/"
-            - name: MYSQL_HOST
+            - name: POSTGRES_HOST
               value: "host.minikube.internal"
             - name: REDIS_HOST
               value: "host.minikube.internal"
@@ -150,7 +150,7 @@ spec:
           env:
             - name: NACOS_SERVER
               value: "host.minikube.internal:8848"
-            - name: MYSQL_HOST
+            - name: POSTGRES_HOST
               value: "host.minikube.internal"
             - name: REDIS_HOST
               value: "host.minikube.internal"
@@ -188,7 +188,7 @@ spec:
           env:
             - name: NACOS_SERVER
               value: "host.minikube.internal:8848"
-            - name: MYSQL_HOST
+            - name: POSTGRES_HOST
               value: "host.minikube.internal"
             - name: REDIS_HOST
               value: "host.minikube.internal"

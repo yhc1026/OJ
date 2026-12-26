@@ -11,6 +11,6 @@ public interface JudgeMqConsumeLogMapper extends BaseMapper<JudgeMqConsumeLog> {
 
     @Insert("INSERT INTO tb_judge_mq_consume_log(message_id, submit_id, consume_status, create_time, update_time) " +
             "VALUES(#{messageId}, #{submitId}, 0, NOW(), NOW()) " +
-            "ON DUPLICATE KEY UPDATE message_id = message_id")
+            "ON CONFLICT (message_id) DO NOTHING")
     int insertIfAbsent(@Param("messageId") String messageId, @Param("submitId") Long submitId);
 }

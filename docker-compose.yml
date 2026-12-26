@@ -2,20 +2,26 @@
 # 用法：docker compose up -d
 # 说明：所有账号密码与 nacos_files/ 下配置保持一致；数据用 named volume 持久化，容器重建不丢数据
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: oj-mysql
+  postgres:
+    image: postgres:16
+    container_name: oj-postgres
     ports:
-      - "3306:3306"
+      - "5432:5432"
     environment:
-      MYSQL_ROOT_PASSWORD: "123456"
-      MYSQL_DATABASE: "oj"
+      POSTGRES_USER: "root"
+      POSTGRES_PASSWORD: "123456"
+      POSTGRES_DB: "oj"
       TZ: Asia/Shanghai
-    command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - oj-mysql-data:/var/lib/mysql
+      - oj-postgres-data:/var/lib/postgresql/data
+      # 首次初始化（空数据卷）时自动执行目录内 SQL：init-oj.sql -> init-two-sum-question.sql -> init-xxl-job.sql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d oj"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     restart: unless-stopped
 
   redis:
@@ -79,19 +85,24 @@ services:
       - elasticsearch
     restart: unless-stopped
 
+  # xxl-job 官方仅支持 MySQL（上游 issue #3824 仍未合并 PG 支持）。
+  # 这里改为从社区 PG fork 构建（见 xxl-job/Dockerfile）：
+  #   https://github.com/chenruoyu0319/xxl-job-postgresql-2.4.2
+  # 首次需执行：docker compose build xxl-job-admin（联网 clone + Maven 构建）。
+  # 若不想构建，也可给 xxl-job 单独保留一个小 MySQL。
   xxl-job-admin:
-    image: xuxueli/xxl-job-admin:2.4.0
+    build: ./xxl-job
     container_name: oj-xxl-job-admin
     ports:
       - "8080:8080"
     environment:
-      PARAMS: '--spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true --spring.datasource.username=root --spring.datasource.password=123456 --xxl.job.accessToken=default_token'
+      PARAMS: '--spring.datasource.url=jdbc:postgresql://postgres:5432/xxl_job --spring.datasource.username=root --spring.datasource.password=123456 --spring.datasource.driver-class-name=org.postgresql.Driver --xxl.job.accessToken=default_token'
     depends_on:
-      - mysql
+      - postgres
     restart: unless-stopped
 
 volumes:
-  oj-mysql-data:
+  oj-postgres-data:
   oj-redis-data:
   oj-rabbitmq-data:
   oj-nacos-data:
