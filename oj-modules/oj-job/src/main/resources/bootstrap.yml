@@ -1,7 +1,7 @@
 # oj-job 启动配置（本地 + Nacos）
 # 须在 Nacos 创建与下面 data-id 一致的配置，并粘贴 nacos_files/ 下对应文件内容。
 #
-# MySQL / Redis：shared-configs → common-datasource.yaml、common-redis.yaml
+# PostgreSQL / Redis：shared-configs → common-datasource.yaml、common-redis.yaml
 # MP + XXL-JOB：extension-configs → oj-job.yml（与 Nacos Data ID 保持一致）
 
 server:

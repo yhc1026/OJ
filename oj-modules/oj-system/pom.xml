@@ -46,10 +46,10 @@
 
     <!-- 列表分页使用 MyBatis-Plus Page（与 PageHelper 二选一；PageHelper 6.x 与 MP 3.5.3 共用 JSQLParser 易冲突） -->
 
-    <!-- MySQL 驱动（JDBC） -->
+    <!-- PostgreSQL 驱动（JDBC） -->
     <dependency>
-      <groupId>com.mysql</groupId>
-      <artifactId>mysql-connector-j</artifactId>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
     </dependency>
 
